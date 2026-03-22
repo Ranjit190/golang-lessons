@@ -1,56 +1,41 @@
 package main
 
-import (
-	"fmt"
-	"time"
-)
+import "fmt"
 
-type Customer struct {
-	name  string
-	phone string
+type PaymentGateway interface {
+	pay(amount float32)
 }
-type order struct {
-	id        string
-	amount    float64
-	status    string
-	createdAt time.Time
-	customer  Customer
+type Payment struct {
+	gateWay PaymentGateway
 }
 
-func (o *order) statusAdd(status string) {
-	o.status = status
+func (p Payment) paymentReceive() {
+	fmt.Println("Payment received")
+	p.gateWay.pay(100.0)
 }
-func (o order) getAmount() float64 {
-	return o.amount
+
+type RazerPay struct{}
+
+func (r RazerPay) pay(amount float32) {
+	fmt.Println("Payment of ", amount, " is done using RazerPay")
 }
+
+type PayPal struct{}
+
+func (p PayPal) pay(amount float32) {
+	fmt.Println("Payment of ", amount, " is done using PayPal")
+}
+
 func main() {
-
-	// myOrder := order{
-	// 	id:        "12345",
-	// 	amount:    30.56,
-	// 	status:    "pending",
-	// 	createdAt: time.Now(),
-	// }
-	newCustomer := Customer{
-		name:  "John Doe",
-		phone: "1234567890",
+	pay := Payment{
+		gateWay: RazerPay{},
 	}
-	myOrder2 := order{
-		id:        "5",
-		amount:    40.56,
-		status:    "completed",
-		createdAt: time.Now(),
-		customer:  newCustomer,
+
+	pay1 := Payment{
+		gateWay: PayPal{},
 	}
-	// st := []order{
-	// 	myOrder, myOrder2}
 
-	// fmt.Println("My order", st)
-	// fmt.Println("My order", myOrder.createdAt)
-	fmt.Println("My order print", myOrder2)
+	pay.paymentReceive()
 
-	myOrder2.statusAdd("Confirmed")
-	fmt.Println("My order print", myOrder2)
-
-	fmt.Println("My order amount", myOrder2.getAmount())
+	pay1.paymentReceive()
 }

@@ -2,25 +2,17 @@ package main
 
 import "fmt"
 
-// type orderStatus int
-
-// const (
-// 	pending orderStatus = iota
-// 	processing
-// 	completed
-// )
-
-type orderStatus string
-
-const (
-	pending    orderStatus = "pending"
-	completed  orderStatus = "completed"
-	processing orderStatus = "processing"
-)
-
-func statusPrint(status orderStatus) {
-	fmt.Println(`The order status is:`, status)
+func printData[T comparable](data []T) {
+	for _, item := range data {
+		fmt.Println(item)
+	}
 }
 func main() {
-	statusPrint(pending)
+	st := []string{"Hello", "World", "Generics"}
+	printData(st)
+	fl := []float64{3.14, 2.718, 1.618}
+	printData(fl)
+	d := []int{1, 2, 3, 4, 5}
+	printData(d)
+
 }

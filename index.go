@@ -1,18 +1,20 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"sync"
+)
 
-func printData[T comparable](data []T) {
-	for _, item := range data {
-		fmt.Println(item)
-	}
+func task(data int, wg *sync.WaitGroup) {
+	wg.Done()
+	fmt.Println("task", data)
 }
-func main() {
-	st := []string{"Hello", "World", "Generics"}
-	printData(st)
-	fl := []float64{3.14, 2.718, 1.618}
-	printData(fl)
-	d := []int{1, 2, 3, 4, 5}
-	printData(d)
 
+func main() {
+	wg := sync.WaitGroup{}
+	for i := 0; i < 10; i++ {
+		wg.Add(1)
+		go task(i, &wg)
+	}
+	wg.Wait()
 }

@@ -5,16 +5,29 @@ import (
 	"sync"
 )
 
-func task(data int, wg *sync.WaitGroup) {
-	wg.Done()
-	fmt.Println("task", data)
+type post struct {
+	views int
+	luck  sync.Mutex
+}
+
+func (p *post) inc(wg *sync.WaitGroup) {
+	defer func() {
+
+		p.luck.Unlock()
+		wg.Done()
+	}()
+	p.luck.Lock()
+	p.views++
 }
 
 func main() {
-	wg := sync.WaitGroup{}
-	for i := 0; i < 10; i++ {
+	p := post{views: 0}
+	var wg sync.WaitGroup
+	for i := 0; i < 100; i++ {
 		wg.Add(1)
-		go task(i, &wg)
+		go p.inc(&wg)
 	}
 	wg.Wait()
+
+	fmt.Printf("Views: %d\n", p.views)
 }
